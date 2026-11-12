@@ -24,4 +24,5 @@ missing_panics_doc = "allow"
 
 [dependencies]
 anyhow = "1.0.104"
+slab = "0.4.12"
 thiserror = "2.0.21"
