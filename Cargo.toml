@@ -24,5 +24,6 @@ missing_panics_doc = "allow"
 
 [dependencies]
 anyhow = "1.0.104"
+encoding_rs = { version = "0.8.44", features = ["std"] }
 slab = "0.4.12"
 thiserror = "2.0.21"
