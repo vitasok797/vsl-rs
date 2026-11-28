@@ -449,7 +449,7 @@ class BuildAction(BaseAction):
             profile: str | None = None,
             ) -> None:
         profile = profile or self.manager.active_profile
-        command = f'cargo build --profile {profile} --all-targets'
+        command = f'cargo build --profile {profile} --all-targets --all-features'
 
         print(f'Building ({profile})...')
         Console.run_shell_command(
@@ -494,7 +494,7 @@ class CheckAction(BaseAction):
 
     def execute(self) -> None:
         profile = self.manager.active_profile
-        command = f'cargo check --profile {profile} --all-targets'
+        command = f'cargo check --profile {profile} --all-targets --all-features'
 
         print(f'Checking ({profile})...')
         Console.run_shell_command(
@@ -511,7 +511,7 @@ class ClippyAction(BaseAction):
 
     def execute(self) -> None:
         profile = self.manager.active_profile
-        command = f'cargo clippy --profile {profile} --all-targets'
+        command = f'cargo clippy --profile {profile} --all-targets --all-features'
 
         print(f'Running clippy ({profile})...')
         Console.run_shell_command(
@@ -543,7 +543,7 @@ class RunAction(BaseAction):
             raise ActionError('Only one of the following arguments (bin, example) can be provided')
 
         profile = profile or self.manager.active_profile
-        command = f'cargo run --profile {profile}'
+        command = f'cargo run --profile {profile} --all-features'
         desc = ''
 
         if bin:
@@ -575,7 +575,7 @@ class RunTestsAction(BaseAction):
             self,
             test: str | None = None,
             ) -> None:
-        command = 'cargo test'
+        command = 'cargo test --all-features'
 
         if test:
             command += f' {test}'
@@ -606,19 +606,20 @@ class CleanAction(BaseAction):
 
 class DepsDisplayAction(BaseAction):
     PROMPT_SHORTCUT = 'dep'
-    DESC = 'Display dependency graph'
+    DESC = 'Display dependencies info'
 
     def execute(self) -> None:
-        print('Dependency graph:\n')
-        command = 'cargo tree'
-        Console.run_shell_command(
-                command=command,
-                cwd=ROOT_DIR,
-                error_exception=ActionError,
-                )
+        commands = {
+            'Dependency graph': 'cargo tree -f "{p} [{f}]"',
+            'Dependency graph (all features)': 'cargo tree -f "{p} [{f}]" --all-features',
+            'Duplicates': 'cargo tree --duplicates',
+            }
+        command = Console.select(prompt='Select command:', variants=commands)
 
-        print('\nDuplicates:\n')
-        command = 'cargo tree --duplicates'
+        if command is None:
+            raise ActionCancel
+
+        print()
         Console.run_shell_command(
                 command=command,
                 cwd=ROOT_DIR,
