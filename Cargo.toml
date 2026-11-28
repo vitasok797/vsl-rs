@@ -24,7 +24,11 @@ missing_panics_doc = "allow"
 
 [dependencies]
 anyhow = "1.0.104"
-encoding_rs = { version = "0.8.44", features = ["std"] }
+encoding_rs = { version = "0.8.44", features = ["std"], optional = true }
 num-traits = "0.2.19"
-slab = "0.4.12"
+slab = { version = "0.4.12", optional = true }
 thiserror = "2.0.21"
+
+[features]
+bindex_map = ["dep:slab"]
+encoding = ["dep:encoding_rs"]
