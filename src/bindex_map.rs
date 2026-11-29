@@ -1,3 +1,11 @@
+//! A map with two independent key indexes.
+//!
+//! Each [`BindexMap`] entry stores one value under two keys. Each key must be
+//! unique within its own index, and either key can be used to look up or remove
+//! the entry.
+//!
+//! Available with the `bindex_map` Cargo feature.
+
 use slab::Slab;
 use std::borrow::Borrow;
 use std::collections::HashMap;
