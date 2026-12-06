@@ -6,10 +6,11 @@
 //!
 //! Available with the `bindex_map` Cargo feature.
 
-use slab::Slab;
 use std::borrow::Borrow;
 use std::collections::HashMap;
 use std::hash::{BuildHasher, Hash, RandomState};
+
+use slab::Slab;
 
 type SlabKey = usize;
 
