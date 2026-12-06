@@ -228,6 +228,28 @@ where
         Self::find_entry(&self.slab, &self.index2, k2).map(|e| (&e.key1, &e.key2, &e.value))
     }
 
+    /// Returns both keys and a mutable reference to the value for `k1`,
+    /// or `None` if the first key is absent.
+    pub fn get_mut_entry_by_k1<Q>(&mut self, k1: &Q) -> Option<(&K1, &K2, &mut V)>
+    where
+        K1: Borrow<Q>,
+        Q: Eq + Hash + ?Sized,
+    {
+        Self::find_entry_mut(&mut self.slab, &self.index1, k1)
+            .map(|e| (&e.key1, &e.key2, &mut e.value))
+    }
+
+    /// Returns both keys and a mutable reference to the value for `k2`,
+    /// or `None` if the second key is absent.
+    pub fn get_mut_entry_by_k2<Q>(&mut self, k2: &Q) -> Option<(&K1, &K2, &mut V)>
+    where
+        K2: Borrow<Q>,
+        Q: Eq + Hash + ?Sized,
+    {
+        Self::find_entry_mut(&mut self.slab, &self.index2, k2)
+            .map(|e| (&e.key1, &e.key2, &mut e.value))
+    }
+
     /// Removes the entry for `k1` from both indices and returns its keys and value.
     /// Returns `None` if the first key is absent.
     pub fn remove_by_k1<Q>(&mut self, k1: &Q) -> Option<(K1, K2, V)>
@@ -318,6 +340,18 @@ mod tests {
         assert_eq!((key1.as_str(), key2.as_str(), *value), ("alpha", "one", 10));
         assert_eq!(map.get_entry_by_k1("missing"), None);
         assert_eq!(map.get_entry_by_k2("missing"), None);
+
+        let (key1, key2, value) = map.get_mut_entry_by_k1("alpha").unwrap();
+        assert_eq!((key1.as_str(), key2.as_str()), ("alpha", "one"));
+        *value += 1;
+
+        let (key1, key2, value) = map.get_mut_entry_by_k2("one").unwrap();
+        assert_eq!((key1.as_str(), key2.as_str(), *value), ("alpha", "one", 11));
+        *value += 2;
+
+        assert_eq!(map.get_by_k1("alpha"), Some(&13));
+        assert_eq!(map.get_mut_entry_by_k1("missing"), None);
+        assert_eq!(map.get_mut_entry_by_k2("missing"), None);
     }
 
     #[test]
