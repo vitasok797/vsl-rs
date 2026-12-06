@@ -1,6 +1,6 @@
 pub mod convert;
 pub mod error;
-pub mod file;
+pub mod util;
 
 #[cfg(feature = "bindex_map")]
 pub mod bindex_map;
